@@ -212,8 +212,20 @@ def cmd_bible(args):
         entry += f"\n메모: {args.memo}\n"
     if args.tag:
         entry += ("" if args.memo else "\n") + " ".join("#" + t.lstrip("#") for t in args.tag) + "\n"
-    with path.open("a", encoding="utf-8") as f:
-        f.write(entry)
+    # 성경 순서(책·장·절)에 맞는 자리에 끼워 넣기
+    doc = path.read_text(encoding="utf-8")
+    key = bible.sort_key(loc)
+    pos = None
+    for m in re.finditer(r"^## (.+)$", doc, flags=re.M):
+        k = bible.sort_key(m.group(1).strip())
+        if k is not None and k > key:
+            pos = m.start()
+            break
+    if pos is None:
+        doc = doc.rstrip("\n") + "\n" + entry
+    else:
+        doc = doc[:pos] + entry.lstrip("\n") + "\n" + doc[pos:]
+    path.write_text(doc, encoding="utf-8")
     _, quotes = parse_book(path)
     show(next(q for q in quotes if q["loc"] == loc), cite_only=True)
 

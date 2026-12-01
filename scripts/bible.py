@@ -83,3 +83,13 @@ def fetch(ref, version="GAE"):
     loc = f"{name} {chap}:{v1}" + (f"-{v2}" if v2 != v1 else "")
     text = " ".join(verses[v] for v in range(v1, v2 + 1))
     return loc, text
+
+
+def sort_key(loc):
+    """'창세기 2:16-17' → (책 순서, 장, 절). 알 수 없으면 None."""
+    try:
+        code, _, chap, v1, _ = parse_ref(loc)
+    except ValueError:
+        return None
+    order = [c for c, _, _ in BOOKS].index(code)
+    return (order, chap, v1)
