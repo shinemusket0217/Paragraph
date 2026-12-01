@@ -1,0 +1,68 @@
+# Paragraph
+
+책을 읽다 마음에 남은 구절을 모아두는 곳. 나중에 다시 찾아보고, 글에 인용하기 위해.
+
+## 구조
+
+```
+books/        책 한 권 = 마크다운 파일 하나 (저자-제목.md)
+templates/    새 책 파일 양식
+scripts/      검색·인용 도구 (Python 3, 설치할 것 없음)
+```
+
+## 구절 적는 법
+
+책 파일 맨 위에 서지 정보를, 그 아래에 구절을 `## 위치` 단위로 적습니다.
+
+```markdown
+---
+title: 책 제목
+author: 저자
+translator: 역자        # 번역서일 때만
+publisher: 출판사
+year: 2024
+started: 2026-12-01
+finished:
+tags: [소설, 한국문학]   # 책 전체에 붙는 태그
+---
+
+# 책 제목
+
+## p.123
+> 인용문은 이렇게 > 로 적습니다.
+> 여러 줄도 됩니다.
+
+메모: 이 구절이 왜 남았는지.
+#시간 #기억
+
+## 3장
+> 쪽수 대신 장, 전자책 위치(47%) 등을 써도 됩니다.
+```
+
+- 위치에 숫자만 쓰면(`## 123`) 인용할 때 자동으로 `p.123`이 됩니다.
+- `>` 아래의 줄은 모두 메모로 취급되고, 그 안의 `#단어`는 태그가 됩니다.
+- GitHub에서 그대로 보기 좋은 마크다운이라, 앱이나 웹에서 바로 추가·수정해도 됩니다.
+
+## 도구
+
+```bash
+# 새 책 파일 만들기 → books/저자-제목.md
+python3 scripts/quotes.py new "제목" "저자"
+
+# 키워드 검색 (본문·메모·제목·저자)
+python3 scripts/quotes.py search 슬픔
+
+# 태그 / 저자 / 책으로 거르기 (조합 가능)
+python3 scripts/quotes.py search --tag 시간
+python3 scripts/quotes.py search --author 한강 --tag 기억
+
+# 글에 붙여 넣을 인용 형식으로 출력
+python3 scripts/quotes.py search 슬픔 --cite
+# “인용문” — 저자, 『제목』, 역자 옮김, 출판사, 2024, p.123.
+
+python3 scripts/quotes.py tags      # 태그별 구절 수
+python3 scripts/quotes.py random    # 오늘의 구절
+python3 scripts/quotes.py stats     # 책별 구절 수
+```
+
+도구 없이도 `grep -r "단어" books/` 나 GitHub 저장소 검색으로 찾을 수 있습니다.
