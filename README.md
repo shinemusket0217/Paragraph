@@ -78,4 +78,23 @@ python3 scripts/quotes.py bible 창세기 1장 1절
 
 책 이름은 정식 이름(고린도전서)이나 약칭(고전) 모두 됩니다. `www.bskorea.or.kr` 접속이 필요합니다.
 
+구약 구절에는 히브리어 원문과 영어 발음 표기가 함께 붙습니다.
+
+```markdown
+## 창세기 1:1
+> 태초에 하나님이 천지를 창조하시니라
+
+원문: בְּרֵאשִׁית בָּרָא אֱלֹהִים אֵת הַשָּׁמַיִם וְאֵת הָאָרֶץ
+발음: bereshit bara' 'elohim 'et hashamayim ve'et ha'aretz
+```
+
+원문·발음이 빠진 구절은 `python3 scripts/quotes.py original` 로 한꺼번에 채웁니다.
+인용 형식(`--cite`)에는 한국어 본문만 나옵니다. 신약(그리스어)은 아직 지원하지 않습니다.
+
+## 출처
+
+- 성경 본문: 대한성서공회 『성경전서 개역개정판』 (bskorea.or.kr)
+- 히브리어 원문·발음: [STEPBible.org](https://www.stepbible.org) TAHOT, Tyndale House Cambridge, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+  — 레닌그라드 사본 기반. 칸틸레이션(억양 부호)은 빼고 모음 부호만 남겼습니다.
+
 도구 없이도 `grep -r "단어" books/` 나 GitHub 저장소 검색으로 찾을 수 있습니다.

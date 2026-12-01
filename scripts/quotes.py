@@ -195,6 +195,46 @@ def cmd_new(args):
     print(path.relative_to(ROOT))
 
 
+def original_lines(loc):
+    """구약이면 히브리어 원문과 영어 발음 줄. 신약이거나 실패하면 빈 문자열."""
+    import hebrew
+    try:
+        got = hebrew.fetch(loc)
+    except (ValueError, OSError) as e:
+        print(f"원문을 가져오지 못했습니다({loc}): {e}", file=sys.stderr)
+        return ""
+    if not got:
+        return ""
+    return f"\n원문: {got[0]}\n발음: {got[1]}\n"
+
+
+def cmd_original(_):
+    """원문·발음이 없는 성경 구절에 채워 넣기."""
+    import bible
+    path = BOOKS / "성경전서.md"
+    doc = path.read_text(encoding="utf-8")
+    heads = list(re.finditer(r"^## (.+)$", doc, flags=re.M))
+    added = 0
+    for i in reversed(range(len(heads))):           # 뒤에서부터 고쳐야 앞쪽 위치가 안 바뀜
+        m = heads[i]
+        loc = m.group(1).strip()
+        end = heads[i + 1].start() if i + 1 < len(heads) else len(doc)
+        block = doc[m.start():end]
+        if bible.sort_key(loc) is None or "\n원문:" in block:
+            continue
+        quote_lines = [q for q in re.finditer(r"^>.*\n?", block, flags=re.M)]
+        if not quote_lines:
+            continue
+        lines = original_lines(loc)
+        if not lines:
+            continue
+        cut = m.start() + quote_lines[-1].end()
+        doc = doc[:cut] + lines + doc[cut:]
+        added += 1
+    path.write_text(doc, encoding="utf-8")
+    print(f"{added}개 구절에 원문·발음 추가")
+
+
 def cmd_bible(args):
     import bible
     path = BOOKS / "성경전서.md"
@@ -207,7 +247,7 @@ def cmd_bible(args):
     _, existing = parse_book(path)
     if any(q["loc"] == loc for q in existing):
         sys.exit(f"이미 저장된 구절입니다: {loc}")
-    entry = f"\n## {loc}\n> {text}\n"
+    entry = f"\n## {loc}\n> {text}\n" + original_lines(loc)
     if args.memo:
         entry += f"\n메모: {args.memo}\n"
     if args.tag:
@@ -262,6 +302,9 @@ def main():
     bb.add_argument("--tag", nargs="*", default=[])
     bb.add_argument("--memo")
     bb.set_defaults(func=cmd_bible)
+
+    og = sub.add_parser("original", help="원문·발음이 없는 성경 구절에 히브리어 원문과 영어 발음 채우기")
+    og.set_defaults(func=cmd_original)
 
     args = p.parse_args()
     args.func(args)
