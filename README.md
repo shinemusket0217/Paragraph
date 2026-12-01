@@ -48,6 +48,7 @@ tags: [소설, 한국문학]   # 책 전체에 붙는 태그
 ```bash
 # 새 책 파일 만들기 → books/저자-제목.md
 python3 scripts/quotes.py new "제목" "저자"
+python3 scripts/quotes.py new "성경전서"     # 저자가 없는 책 → books/제목.md
 
 # 키워드 검색 (본문·메모·제목·저자)
 python3 scripts/quotes.py search 슬픔

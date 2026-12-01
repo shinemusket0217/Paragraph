@@ -95,7 +95,8 @@ def fmt_loc(loc):
 
 def citation(q):
     b = q["book"]
-    parts = [b.get("author") or "저자 미상", f"『{b['title']}』"]
+    parts = [b["author"]] if b.get("author") else []
+    parts.append(f"『{b['title']}』")
     if b.get("translator"):
         parts.append(f"{b['translator']} 옮김")
     if b.get("publisher"):
@@ -178,13 +179,14 @@ def slug(s):
 
 
 def cmd_new(args):
-    path = BOOKS / f"{slug(args.author)}-{slug(args.title)}.md"
+    name = f"{slug(args.author)}-{slug(args.title)}" if args.author else slug(args.title)
+    path = BOOKS / f"{name}.md"
     if path.exists():
         sys.exit(f"이미 있습니다: {path.relative_to(ROOT)}")
     text = TEMPLATE.read_text(encoding="utf-8")
     text = text.replace("{today}", datetime.date.today().isoformat())
     text = text.replace("title: 책 제목", f"title: {args.title}", 1)
-    text = text.replace("author: 저자", f"author: {args.author}", 1)
+    text = text.replace("author: 저자", f"author: {args.author or ''}".rstrip(), 1)
     text = text.replace("# 책 제목", f"# {args.title}", 1)
     BOOKS.mkdir(exist_ok=True)
     path.write_text(text, encoding="utf-8")
@@ -215,7 +217,7 @@ def main():
 
     n = sub.add_parser("new", help="새 책 파일 만들기")
     n.add_argument("title")
-    n.add_argument("author")
+    n.add_argument("author", nargs="?", help="저자 (없으면 생략)")
     n.set_defaults(func=cmd_new)
 
     args = p.parse_args()
