@@ -8,6 +8,8 @@
   python3 scripts/quotes.py tags                       태그 목록과 개수
   python3 scripts/quotes.py random [--tag 태그]        무작위 구절 하나
   python3 scripts/quotes.py stats                      책·구절 통계
+  python3 scripts/quotes.py bible 요한복음 3:16 [--tag 태그] [--memo 메모]
+                                                       성경 구절 원문(개역개정)을 가져와 저장
 """
 import argparse
 import datetime
@@ -193,6 +195,29 @@ def cmd_new(args):
     print(path.relative_to(ROOT))
 
 
+def cmd_bible(args):
+    import bible
+    path = BOOKS / "성경전서.md"
+    if not path.exists():
+        sys.exit("books/성경전서.md 가 없습니다. 먼저 `new \"성경전서\"` 로 만들어 주세요.")
+    try:
+        loc, text = bible.fetch(" ".join(args.ref))
+    except (ValueError, OSError) as e:
+        sys.exit(str(e))
+    _, existing = parse_book(path)
+    if any(q["loc"] == loc for q in existing):
+        sys.exit(f"이미 저장된 구절입니다: {loc}")
+    entry = f"\n## {loc}\n> {text}\n"
+    if args.memo:
+        entry += f"\n메모: {args.memo}\n"
+    if args.tag:
+        entry += ("" if args.memo else "\n") + " ".join("#" + t.lstrip("#") for t in args.tag) + "\n"
+    with path.open("a", encoding="utf-8") as f:
+        f.write(entry)
+    _, quotes = parse_book(path)
+    show(next(q for q in quotes if q["loc"] == loc), cite_only=True)
+
+
 def main():
     p = argparse.ArgumentParser(description="책 속 구절 검색·인용 도구")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -219,6 +244,12 @@ def main():
     n.add_argument("title")
     n.add_argument("author", nargs="?", help="저자 (없으면 생략)")
     n.set_defaults(func=cmd_new)
+
+    bb = sub.add_parser("bible", help="성경 구절을 대한성서공회 개역개정 원문으로 가져와 저장")
+    bb.add_argument("ref", nargs="+", help="예: 요한복음 3:16, 시 23:1-3, 창세기 1장 1절")
+    bb.add_argument("--tag", nargs="*", default=[])
+    bb.add_argument("--memo")
+    bb.set_defaults(func=cmd_bible)
 
     args = p.parse_args()
     args.func(args)

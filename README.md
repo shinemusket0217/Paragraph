@@ -66,4 +66,16 @@ python3 scripts/quotes.py random    # 오늘의 구절
 python3 scripts/quotes.py stats     # 책별 구절 수
 ```
 
+### 성경 구절
+
+장·절만 주면 대한성서공회 사이트에서 개역개정 원문을 가져와 `books/성경전서.md`에 저장합니다.
+
+```bash
+python3 scripts/quotes.py bible 요한복음 3:16
+python3 scripts/quotes.py bible 시 23:1-3 --tag 위로 --memo "힘들 때"
+python3 scripts/quotes.py bible 창세기 1장 1절
+```
+
+책 이름은 정식 이름(고린도전서)이나 약칭(고전) 모두 됩니다. `www.bskorea.or.kr` 접속이 필요합니다.
+
 도구 없이도 `grep -r "단어" books/` 나 GitHub 저장소 검색으로 찾을 수 있습니다.
