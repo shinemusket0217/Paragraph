@@ -88,7 +88,7 @@ def fetch(ref, version="GAE"):
 def sort_key(loc):
     """'창세기 2:16-17' → (책 순서, 장, 절). 알 수 없으면 None."""
     try:
-        code, _, chap, v1, _ = parse_ref(loc)
+        code, _, chap, v1, _ = parse_ref(re.split(r"[,;]", loc)[0])
     except ValueError:
         return None
     order = [c for c, _, _ in BOOKS].index(code)
