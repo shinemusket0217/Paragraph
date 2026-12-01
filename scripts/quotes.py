@@ -196,20 +196,20 @@ def cmd_new(args):
 
 
 def original_lines(loc):
-    """구약이면 히브리어 원문과 영어 발음 줄. 신약이거나 실패하면 빈 문자열."""
+    """구약이면 히브리어 영어 발음 줄. 신약이거나 실패하면 빈 문자열."""
     import hebrew
     try:
         got = hebrew.fetch(loc)
     except (ValueError, OSError) as e:
-        print(f"원문을 가져오지 못했습니다({loc}): {e}", file=sys.stderr)
+        print(f"발음을 가져오지 못했습니다({loc}): {e}", file=sys.stderr)
         return ""
     if not got:
         return ""
-    return f"\n원문: {got[0]}\n발음: {got[1]}\n"
+    return f"\n발음: {got[1]}\n"
 
 
 def cmd_original(_):
-    """원문·발음이 없는 성경 구절에 채워 넣기."""
+    """발음이 없는 성경 구절에 채워 넣기."""
     import bible
     path = BOOKS / "성경전서.md"
     doc = path.read_text(encoding="utf-8")
@@ -220,7 +220,7 @@ def cmd_original(_):
         loc = m.group(1).strip()
         end = heads[i + 1].start() if i + 1 < len(heads) else len(doc)
         block = doc[m.start():end]
-        if bible.sort_key(loc) is None or "\n원문:" in block:
+        if bible.sort_key(loc) is None or "\n발음:" in block:
             continue
         quote_lines = [q for q in re.finditer(r"^>.*\n?", block, flags=re.M)]
         if not quote_lines:
@@ -232,7 +232,7 @@ def cmd_original(_):
         doc = doc[:cut] + lines + doc[cut:]
         added += 1
     path.write_text(doc, encoding="utf-8")
-    print(f"{added}개 구절에 원문·발음 추가")
+    print(f"{added}개 구절에 발음 추가")
 
 
 def cmd_bible(args):
@@ -303,7 +303,7 @@ def main():
     bb.add_argument("--memo")
     bb.set_defaults(func=cmd_bible)
 
-    og = sub.add_parser("original", help="원문·발음이 없는 성경 구절에 히브리어 원문과 영어 발음 채우기")
+    og = sub.add_parser("original", help="발음이 없는 구약 구절에 히브리어 영어 발음 채우기")
     og.set_defaults(func=cmd_original)
 
     args = p.parse_args()
