@@ -1,7 +1,7 @@
 """히브리어 영어 발음 표기(STEPBible 방식) → 한글 발음.
 
 히브리어 한글 표기 표준이 없어 규칙에 따른 참고용 근사치입니다.
-하나님 이름(YHWH)은 "야웨"로 적습니다.
+하나님 이름(YHWH)은 "야훼"로 적습니다.
 """
 import re
 
@@ -43,7 +43,7 @@ def tokens(w):
 
 def word(w):
     if w in ("yahweh", "yhwh"):
-        return "야웨"
+        return "야훼"
     w = w.replace("aiyi", "ayi")
     w = re.sub(r"h$", "", w) if re.search(r"[aeiou]h$", w) else w   # 끝의 묵음 h (torah → 토라)
     t = tokens(w)

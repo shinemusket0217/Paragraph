@@ -78,19 +78,25 @@ python3 scripts/quotes.py bible 창세기 1장 1절
 
 책 이름은 정식 이름(고린도전서)이나 약칭(고전) 모두 됩니다. `www.bskorea.or.kr` 접속이 필요합니다.
 
-구약 구절에는 히브리어 원문의 발음이 영어와 한글로 함께 붙습니다.
+구약 구절에는 히브리어 원문의 발음이 영어와 한글로 함께 붙습니다. GitHub에서는 **▸ 발음**을 눌러야 펼쳐집니다.
 
 ```markdown
 ## 창세기 1:1
 > 태초에 하나님이 천지를 창조하시니라
 
-발음: bereshit bara' 'elohim 'et hashamayim ve'et ha'aretz
+<details>
+<summary>발음</summary>
+
+영어: bereshit bara' 'elohim 'et hashamayim ve'et ha'aretz
+
 한글: 베레쉬트 바라 엘로힘 에트 하샤마임 베에트 하아레츠
+
+</details>
 ```
 
-한글 발음은 영어 표기를 규칙에 따라 옮긴 참고용 근사치입니다(히브리어 한글 표기 표준이 없음). 하나님 이름(YHWH)은 "야웨"로 적습니다.
+한글 발음은 영어 표기를 규칙에 따라 옮긴 참고용 근사치입니다(히브리어 한글 표기 표준이 없음). 하나님 이름(YHWH)은 "야훼"로 적습니다.
 
-발음이 빠진 구절은 `python3 scripts/quotes.py original` 로 한꺼번에 채웁니다.
+`python3 scripts/quotes.py original` 은 발음이 빠진 구절을 채우고, 이미 있는 구절의 한글 발음도 최신 규칙으로 다시 만듭니다.
 인용 형식(`--cite`)에는 한국어 본문만 나옵니다. 신약(그리스어)은 아직 지원하지 않습니다.
 
 ## 출처

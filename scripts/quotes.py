@@ -61,7 +61,7 @@ def parse_book(path):
         elif line.startswith(">"):
             content = line[1:]
             cur["lines"].append(content[1:] if content.startswith(" ") else content)
-        elif line.strip():
+        elif line.strip() and not re.match(r"</?(details|summary)\b", line.strip()):
             cur["notes"].append(line.strip())
 
     result = []
@@ -195,55 +195,58 @@ def cmd_new(args):
     print(path.relative_to(ROOT))
 
 
-def hangul_line(tr):
+PRON_RE = re.compile(r"\n<details>\n<summary>발음</summary>\n(?s:.*?)</details>\n|\n발음: [^\n]*\n(?:한글: [^\n]*\n)?")
+
+
+def pron_block(en):
+    """GitHub에서 눌러야 펼쳐지는 발음 칸 (영어·한글)."""
     import hangul
-    return f"한글: {hangul.to_hangul(tr)}\n"
+    return (f"\n<details>\n<summary>발음</summary>\n\n영어: {en}\n\n"
+            f"한글: {hangul.to_hangul(en)}\n\n</details>\n")
 
 
 def original_lines(loc):
-    """구약이면 히브리어 발음 줄(영어·한글). 신약이거나 실패하면 빈 문자열."""
+    """구약이면 히브리어 발음 칸. 신약이거나 실패하면 빈 문자열."""
     import hebrew
     try:
         got = hebrew.fetch(loc)
     except (ValueError, OSError) as e:
         print(f"발음을 가져오지 못했습니다({loc}): {e}", file=sys.stderr)
         return ""
-    if not got:
-        return ""
-    return f"\n발음: {got[1]}\n" + hangul_line(got[1])
+    return pron_block(got[1]) if got else ""
 
 
 def cmd_original(_):
-    """발음(영어·한글)이 없는 성경 구절에 채워 넣기."""
+    """성경 구절의 발음 칸을 채우거나 최신 규칙으로 다시 만들기."""
     import bible
     path = BOOKS / "성경전서.md"
     doc = path.read_text(encoding="utf-8")
     heads = list(re.finditer(r"^## (.+)$", doc, flags=re.M))
-    added = 0
+    added = refreshed = 0
     for i in reversed(range(len(heads))):           # 뒤에서부터 고쳐야 앞쪽 위치가 안 바뀜
         m = heads[i]
         loc = m.group(1).strip()
         end = heads[i + 1].start() if i + 1 < len(heads) else len(doc)
         block = doc[m.start():end]
-        if bible.sort_key(loc) is None or "\n한글:" in block:
+        if bible.sort_key(loc) is None:
             continue
-        has = re.search(r"^발음: (.*)\n", block, flags=re.M)
-        if has:                                      # 영어 발음만 있으면 한글 줄만 덧붙임
-            cut = m.start() + has.end()
-            doc = doc[:cut] + hangul_line(has.group(1)) + doc[cut:]
+        en = re.search(r"^(?:영어|발음): (.*)$", block, flags=re.M)
+        if en:                                       # 있던 영어 발음으로 칸을 새로 만듦 (한글 규칙 바뀐 것 반영)
+            pron = pron_block(en.group(1))
+            block = PRON_RE.sub("", block, count=1)
+            refreshed += 1
+        else:
+            pron = original_lines(loc)
+            if not pron:
+                continue
             added += 1
-            continue
-        quote_lines = [q for q in re.finditer(r"^>.*\n?", block, flags=re.M)]
+        quote_lines = list(re.finditer(r"^>.*\n?", block, flags=re.M))
         if not quote_lines:
             continue
-        lines = original_lines(loc)
-        if not lines:
-            continue
-        cut = m.start() + quote_lines[-1].end()
-        doc = doc[:cut] + lines + doc[cut:]
-        added += 1
+        cut = quote_lines[-1].end()
+        doc = doc[:m.start()] + block[:cut] + pron + block[cut:] + doc[end:]
     path.write_text(doc, encoding="utf-8")
-    print(f"{added}개 구절에 발음 추가")
+    print(f"발음 새로 추가 {added}개, 다시 만듦 {refreshed}개")
 
 
 def cmd_bible(args):
@@ -314,7 +317,7 @@ def main():
     bb.add_argument("--memo")
     bb.set_defaults(func=cmd_bible)
 
-    og = sub.add_parser("original", help="발음이 없는 구약 구절에 히브리어 발음(영어·한글) 채우기")
+    og = sub.add_parser("original", help="구약 구절의 발음 칸(영어·한글)을 채우거나 다시 만들기")
     og.set_defaults(func=cmd_original)
 
     args = p.parse_args()
