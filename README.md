@@ -82,4 +82,4 @@ python3 scripts/quotes.py bible 창세기 1장 1절
 
 ## 출처
 
-- 성경 본문: 대한성서공회 『성경전서 개역개정판』 (bskorea.or.kr)
+- 성경 본문: 대한성서공회 『성경전서 개역개정판』 — [전체 읽기](https://www.bskorea.or.kr/bible/korbibReadpage.php?version=GAE&book=gen&chap=1&sec=1)
